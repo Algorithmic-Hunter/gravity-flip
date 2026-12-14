@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>GRAVITY FLIP — Neon Reflex Arcade</title>
+  <link rel="stylesheet" href="style.css" />
+  <!--
+    CRAZYGAMES SDK INTEGRATION (Production):
+    Uncomment the script tag below when deploying to CrazyGames:
+    <script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>
+  -->
+</head>
+<body>
+  <div id="game-wrapper">
+    <canvas id="game-canvas"></canvas>
+
+    <!-- HUD (Visible during active gameplay) -->
+    <header id="hud" class="hud hidden" aria-label="Game Status">
+      <div class="hud-left">
+        <div class="stat-pill">
+          <span class="stat-label">DIST</span>
+          <span id="hud-distance" class="stat-value">0m</span>
+        </div>
+        <div class="stat-pill best-pill">
+          <span class="stat-label">BEST</span>
+          <span id="hud-best" class="stat-value">0m</span>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <div class="stat-pill coin-pill">
+          <span class="coin-icon" aria-hidden="true"></span>
+          <span id="hud-coins" class="stat-value">0</span>
+        </div>
+        <button id="btn-sound-hud" class="icon-btn" type="button" aria-label="Toggle Sound" title="Toggle Sound">
+          <svg class="icon-sound-on" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg class="icon-sound-off hidden" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Diegetic 3-Second Onboarding Hint -->
+    <div id="tutorial-hint" class="tutorial-hint hidden" aria-hidden="true">
+      <div class="hint-badge">TAP / CLICK / SPACE TO FLIP GRAVITY</div>
+    </div>
+
+    <!-- MAIN MENU OVERLAY -->
+    <section id="screen-menu" class="overlay-screen active" aria-label="Main Menu">
+      <div class="top-bar">
+        <div class="stat-pill coin-pill">
+          <span class="coin-icon" aria-hidden="true"></span>
+          <span id="menu-coins" class="stat-value">0</span>
+        </div>
+        <button id="btn-sound-menu" class="icon-btn" type="button" aria-label="Toggle Sound" title="Toggle Sound">
+          <svg class="icon-sound-on" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg class="icon-sound-off hidden" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="glass-panel menu-card">
+        <div class="logo-kicker">NEON TUNNEL RUNNER</div>
+        <h1 class="game-logo">
+          <span class="logo-top">GRAVITY</span>
+          <span class="logo-bottom">FLIP</span>
+        </h1>
+
+        <div class="menu-best-row">
+          <span class="best-tag">PERSONAL BEST</span>
+          <span id="menu-best" class="best-number">0m</span>
+        </div>
+
+        <div class="menu-actions">
+          <button id="btn-play" class="btn btn-primary btn-pulse" type="button">
+            <span class="btn-icon">▶</span> PLAY
+          </button>
+          <button id="btn-skin-lab" class="btn btn-secondary" type="button">
+            <span class="btn-icon">✦</span> SKIN LAB
+          </button>
+        </div>
+
+        <div class="controls-footer">
+          <span>SPACE</span> • <span>CLICK</span> • <span>TAP</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- GAME OVER OVERLAY -->
+    <section id="screen-gameover" class="overlay-screen hidden" aria-label="Game Over">
+      <div class="glass-panel gameover-card">
+        <div id="new-best-badge" class="new-best-badge hidden">★ NEW PERSONAL BEST ★</div>
+        <h2 class="gameover-title">SYSTEM CRASH</h2>
+
+        <div class="results-grid">
+          <div class="result-box">
+            <span class="result-label">DISTANCE</span>
+            <span id="go-distance" class="result-value cyan-text">0m</span>
+          </div>
+          <div class="result-box">
+            <span class="result-label">BEST</span>
+            <span id="go-best" class="result-value purple-text">0m</span>
+          </div>
+          <div class="result-box full-width">
+            <span class="result-label">COINS COLLECTED</span>
+            <div class="result-coin-row">
+              <span class="coin-icon" aria-hidden="true"></span>
+              <span id="go-coins" class="result-value gold-text">+0</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="gameover-actions">
+          <button id="btn-retry" class="btn btn-primary" type="button">
+            <span class="btn-icon">↻</span> RETRY
+          </button>
+
+          <button id="btn-reward-double" class="btn btn-reward hidden" type="button">
+            <span class="btn-icon">🎬</span> 2X COINS (AD)
+          </button>
+
+          <button id="btn-home" class="btn btn-ghost" type="button">
+            HOME
+          </button>
+        </div>
+        <p id="reward-status" class="reward-status hidden"></p>
+      </div>
+    </section>
+
+    <!-- SKIN LAB OVERLAY -->
+    <section id="screen-skins" class="overlay-screen hidden" aria-label="Skin Lab">
+      <div class="glass-panel skinlab-card">
+        <div class="skinlab-header">
+          <div>
+            <div class="logo-kicker">CORE CUSTOMIZATION</div>
+            <h2 class="skinlab-title">SKIN LAB</h2>
+          </div>
+          <div class="stat-pill coin-pill">
+            <span class="coin-icon" aria-hidden="true"></span>
+            <span id="skinlab-coins" class="stat-value">0</span>
+          </div>
+        </div>
+
+        <div id="skin-grid" class="skin-grid" role="list">
+          <!-- Populated dynamically by main.js -->
+        </div>
+
+        <div class="skinlab-footer">
+          <button id="btn-skins-back" class="btn btn-secondary" type="button">
+            ← BACK TO MENU
+          </button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
